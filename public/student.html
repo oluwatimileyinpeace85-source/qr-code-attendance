@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - QR Attendance</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Load HTML5-QRCode Library for Web Camera QR Scanning -->
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">QR</div>
+        <span class="brand-name">AttendQR</span>
+      </div>
+      
+      <ul class="nav-links">
+        <li class="nav-item active" id="nav-scan">
+          <a href="#" onclick="switchTab('scan')">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+            <span>Scan QR Code</span>
+          </a>
+        </li>
+        <li class="nav-item" id="nav-history">
+          <a href="#" onclick="switchTab('history')">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>My Attendance</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="user-profile-menu">
+        <div class="user-info">
+          <div class="user-avatar" id="profile-avatar">S</div>
+          <div class="user-details">
+            <div class="user-name" id="profile-name">Student Name</div>
+            <div class="user-role">Student</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <svg style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="dashboard-header">
+        <div class="welcome-msg">
+          <h1 id="dash-title">Scan QR Code</h1>
+          <p id="dash-subtitle">Mark your attendance by scanning your lecturer's QR code.</p>
+        </div>
+      </header>
+      
+      <!-- TAB 1: Scan Attendance -->
+      <section id="tab-scan" class="tab-content">
+        <div style="display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 800px;">
+          <!-- Camera Scan Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                <span>Live Camera Scanner</span>
+              </h3>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 350px;">
+              <!-- Scanner viewport -->
+              <div id="reader" style="width: 100%; max-width: 450px; background-color: #000; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);"></div>
+              
+              <div style="margin-top: 1.5rem; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-primary btn-sm" id="start-scan-btn" onclick="startScanner()">
+                  Start Scanner Camera
+                </button>
+                <button class="btn btn-secondary btn-sm" id="stop-scan-btn" onclick="stopScanner()" style="display:none;">
+                  Stop Scanner
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Manual Code Entry Backup -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span>Backup Token Entry</span>
+              </h3>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">If your camera permission was blocked, or the scan fails, paste or type the backup token displayed below the lecturer's QR code.</p>
+            
+            <form id="manual-token-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <input class="form-input" style="flex-grow: 1; max-width: 500px;" type="text" id="manual-token" placeholder="Paste verification token here..." required>
+              <button class="btn btn-primary" type="submit">Submit Token</button>
+            </form>
+          </div>
+        </div>
+      </section>
+      
+      <!-- TAB 2: Personal Attendance History -->
+      <section id="tab-history" class="tab-content" style="display: none;">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <span>My Attendance History</span>
+            </h3>
+          </div>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Course Code</th>
+                  <th>Course Name</th>
+                  <th>Lecturer</th>
+                  <th>Date & Time Marked</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Dynamically populated -->
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading attendance logs...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  
+  <div class="toast-container" id="toast-container"></div>
+  
+  <script src="/js/student.js"></script>
+</body>
+</html>
