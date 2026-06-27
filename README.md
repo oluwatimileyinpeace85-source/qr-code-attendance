@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Modern QR Code Attendance System
 
 A modern, secure, and fully responsive QR Code Attendance System designed for educational institutions. This platform permits lecturers to create courses and generate dynamic, secure QR codes. Students can log in on their mobile or desktop devices and use their camera to scan the QR code to mark attendance in real-time. A Super Admin dashboard allows complete control over user roles, registrations, and system configurations.
@@ -148,3 +149,7 @@ The database seeder script registers the following default credentials to allow 
 5.  In Window 2 (Student's screen), the attendance logs update immediately to show the registered attendance.
 6.  The Lecturer can close the window, open past registers in **Attendance History**, and export sheets as CSVs.
 7.  Log in as **Super Admin** (`admin@attendance.com` / `admin123`) to view stats and manage users.
+=======
+# qr-code-attendance
+this an  online attendance platform to track the attendance of student
+>>>>>>> 5725ca557e8c7290fb9f48100c45878599580a13
